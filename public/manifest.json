@@ -1,0 +1,13 @@
+{
+  "name": "KPR Freedom 8",
+  "short_name": "KPR Freedom",
+  "description": "Pantau target dana pelunasan KPR secara offline-first.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0f766e",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

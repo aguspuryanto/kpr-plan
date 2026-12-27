@@ -1,0 +1,14 @@
+"use client";
+import { useEffect,useState } from "react";
+import { db,nowIso,uid } from "@/lib/db";
+import type { PropertyLead } from "@/lib/types";
+import { rupiah } from "@/lib/finance";
+export function Properties(){
+ const [items,setItems]=useState<PropertyLead[]>([]);const [property,setProperty]=useState("Kavling Menganti");const [buyer,setBuyer]=useState("");const [contact,setContact]=useState("");const [offer,setOffer]=useState("150000000");const [status,setStatus]=useState<PropertyLead["status"]>("new");
+ const load=()=>db.propertyLeads.toArray().then(setItems);useEffect(()=>{load();},[]);
+ async function add(e:React.FormEvent){e.preventDefault();const now=nowIso();await db.propertyLeads.add({id:uid(),property,buyer,contact,offer:Number(offer),status,nextFollowUp:"",notes:"",createdAt:now,updatedAt:now});setBuyer("");setContact("");await load();}
+ async function update(id:string,s:PropertyLead["status"]){await db.propertyLeads.update(id,{status:s,updatedAt:nowIso()});await load();}
+ return <div className="space-y-5"><div><p className="text-sm muted">Pipeline penjualan aset dan properti</p><h1 className="text-2xl font-extrabold">Property Tracker</h1></div>
+ <form onSubmit={add} className="panel grid gap-3 p-4 sm:grid-cols-2"><div><label className="label">Properti</label><select className="field" value={property} onChange={e=>setProperty(e.target.value)}><option>Kavling Menganti</option><option>Kavling Driyorejo</option><option>Listing Brighton lainnya</option></select></div><div><label className="label">Nama calon pembeli</label><input className="field" value={buyer} onChange={e=>setBuyer(e.target.value)} required/></div><div><label className="label">Kontak</label><input className="field" value={contact} onChange={e=>setContact(e.target.value)}/></div><div><label className="label">Penawaran (Rp)</label><input className="field" type="number" value={offer} onChange={e=>setOffer(e.target.value)}/></div><div className="sm:col-span-2"><button className="btn">Tambah calon pembeli</button></div></form>
+ <div className="panel p-4"><h2 className="mb-3 font-bold">Pipeline pembeli</h2>{items.length===0?<p className="text-sm muted">Belum ada calon pembeli.</p>:items.map(x=><div key={x.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3 last:border-0"><div><p className="font-semibold">{x.buyer} · {x.property}</p><p className="text-xs muted">{x.contact} · Penawaran {rupiah(x.offer)}</p></div><select className="field max-w-40" value={x.status} onChange={e=>update(x.id,e.target.value as PropertyLead["status"])}><option value="new">Baru</option><option value="contacted">Dihubungi</option><option value="survey">Survei</option><option value="negotiation">Negosiasi</option><option value="closing">Closing</option><option value="sold">Terjual</option><option value="lost">Tidak jadi</option></select></div>)}</div></div>;
+}
